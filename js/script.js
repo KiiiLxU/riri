@@ -68,6 +68,32 @@ function revealElements() {
   });
 }
 
+// Let the red flowers start blooming only when she scrolls to them.
+function watchFlowerGarden() {
+  const garden = document.querySelector(".kado-flowers");
+  if (!garden) return;
+
+  const bloom = () => garden.classList.remove("is-paused");
+
+  if (!("IntersectionObserver" in window)) {
+    bloom();
+    return;
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        bloom();
+        observer.disconnect();
+      }
+    });
+  }, { threshold: 0.2 });
+
+  observer.observe(garden);
+}
+
+watchFlowerGarden();
+
 $("begin-button").addEventListener("click", () => {
   const button = $("begin-button");
   const dashboard = $("message-screen");

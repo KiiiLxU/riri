@@ -6,9 +6,13 @@ Her birthday and your first anniversary share the same date (December 30), so th
 
 ## Project structure
 - `index.html` — page structure
-- `css/style.css` — all visual styling and animations
+- `css/style.css` — main visual styling and animations
+- `css/flowers.css` — animated red flowers that bloom in the birthday gift section
 - `js/script.js` — live relationship counter, typewriter message and interactions
 - `assets/our-song.mp3` — add your chosen MP3 here (not included)
+
+## Credits
+The animated growing-flowers scene in `css/flowers.css` is adapted and re-coloured red from [Kado](https://github.com/septiandwica/kado) by Septian Dwi Cahyo, whose flower animation was originally created by Md Usman Ansari ([CodePen](https://codepen.io/mdusmanansari/pen/BamepLe)).
 
 ## Personalize it
 1. Open `js/script.js` and edit `LOVE_MESSAGE` with your own words.
