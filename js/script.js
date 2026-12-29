@@ -1,13 +1,10 @@
 
 const START_DATE = new Date(2025, 11, 30, 0, 0, 0);
 
-const LOVE_MESSAGE = `Happy birthday, my love.
+const LOVE_MESSAGE = ` Hello baby happy birthdayyyy!!!  HAHAHA actually diko talaga alam ano isusulat ko dito pero yah I wanna say na Happy Birthday and today is the day din na mag iisang taon na tayong nag babardagulan HAHAHA, I wanna say thankyou for everything thankyou dahil andito ka,  thankyou dahil nag stay ka at lumaban ka. Sana hindi ka mawalan ng spark kasi you're the reason din why im doing my best and yah im really grateful sayo I'm so happy na nakilala kita. Im always here lang for you beh no matter what happen you can always count on me  i know na sometimes di pabor ang panahon satin and sa mga gusto nating mangyari pero kahit na ganun andito parin ako sasamahan kita sasamahan kita through ups and downs nag lilisten aki sa lahat ng reklamk mo and problema so ishare moyan sakin okay? Kahit sakin lang makikinig ako beh kakampi moko sa lahat hindi kita iiwan, iloveyouuu beh e enjoy mo ang day mo and im praying na sana maayos na lahat wag masyadong malungkot nakakawala ng ganda yan and if your sad im here lang palagi, Im so proud sayo beh iloveyouuu always 💗
 
-Today the whole world gets to celebrate you, and I feel like the luckiest person in it — because December 30 is also the day our story began. Since your birthday last year, you've made my days brighter in ways I can't always explain. Thank you for every laugh, every little moment, every memory, and for choosing to share this journey with me.
-
-This year we get to celebrate two things at once: your birthday, and our first year together. I hope it's only the beginning of many more birthdays and many more years by your side. I may not always have the perfect words or the perfect surprises, but I promise that my love for you is real.
-
-Happy birthday, my love, and happy first anniversary to us. You deserve all the happiness in the world. I love you.`;
+alam mo bang nalungkot ako nung sinabi mo na ayaw mo sa music nato 😭😭😭 like fr HAHAH e kasi namannaka laan na tomg music nato dito tagal tagal kotong ginawa e😭😭 HAHAHAHA ILOVEYOUUUUU !!!💗💗💗
+    `;
 
 const $ = id => document.getElementById(id);
 
@@ -45,6 +42,15 @@ function typeMessage() {
   const target = $("typed-message");
   const cursor = $("typing-cursor");
   const signature = $("signature");
+
+  // Show the whole letter immediately for visitors who prefer less motion.
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    target.textContent = LOVE_MESSAGE;
+    cursor.style.display = "none";
+    signature.classList.add("show");
+    return;
+  }
+
   let index = 0;
 
   function next() {
@@ -56,7 +62,7 @@ function typeMessage() {
 
     const char = LOVE_MESSAGE[index++];
     target.textContent += char;
-    setTimeout(next, char === "\n" ? 260 : 28);
+    setTimeout(next, char === "\n" ? 180 : 15);
   }
 
   next();
@@ -108,14 +114,114 @@ function watchFlowerGarden() {
 
 watchFlowerGarden();
 
+// Tapping a tulip shows a small love note under the bouquet.
+function setupInteractiveTulips() {
+  const note = $("tulip-note");
+  const tulips = document.querySelectorAll(".kado-flowers .tulip[data-message]");
+  if (!note || !tulips.length) return;
+
+  let noteTimer = null;
+  let pickTimer = null;
+
+  function pickTulip(tulip) {
+    note.textContent = tulip.dataset.message;
+    note.classList.add("show");
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => note.classList.remove("show"), 3600);
+
+    tulip.classList.remove("is-picked");
+    // Force a reflow so the little bounce restarts on repeated taps.
+    void tulip.getBoundingClientRect();
+    tulip.classList.add("is-picked");
+    clearTimeout(pickTimer);
+    pickTimer = setTimeout(() => tulip.classList.remove("is-picked"), 700);
+  }
+
+  tulips.forEach(tulip => {
+    tulip.addEventListener("click", () => pickTulip(tulip));
+    tulip.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        pickTulip(tulip);
+      }
+    });
+  });
+}
+
+setupInteractiveTulips();
+
+// Fallen petals when she opens the birthday surprise.
+function launchPetalConfetti() {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const layer = document.createElement("div");
+  layer.className = "petal-confetti";
+  layer.setAttribute("aria-hidden", "true");
+
+  const colors = ["#ff7a95", "#ffb3c9", "#ff526b", "#ffe0e8", "#f6dca6"];
+  const count = window.innerWidth < 600 ? 26 : 42;
+
+  for (let i = 0; i < count; i++) {
+    const petal = document.createElement("span");
+    petal.className = "petal-confetti__piece";
+    petal.style.left = Math.random() * 100 + "vw";
+    petal.style.background = colors[i % colors.length];
+    petal.style.width = 8 + Math.random() * 8 + "px";
+    petal.style.height = 12 + Math.random() * 10 + "px";
+    petal.style.setProperty("--drift", Math.random() * 160 - 80 + "px");
+    petal.style.setProperty("--spin", Math.random() * 720 - 360 + "deg");
+    petal.style.animationDelay = Math.random() * 1.2 + "s";
+    petal.style.animationDuration = 3.8 + Math.random() * 2.4 + "s";
+    layer.appendChild(petal);
+  }
+
+  document.body.appendChild(layer);
+  setTimeout(() => layer.remove(), 8500);
+}
+
+// Small floating music control: lets her start, pause, or replay the song
+// even if the browser blocked the first autoplay attempt.
+function setupMusicToggle() {
+  const music = $("background-music");
+  const toggle = $("music-toggle");
+  if (!music || !toggle) return;
+
+  function updateButton() {
+    const playing = !music.paused && !music.ended;
+    toggle.classList.toggle("is-playing", playing);
+    toggle.setAttribute("aria-label", playing ? "Pause music" : "Play music");
+    toggle.setAttribute("aria-pressed", String(playing));
+  }
+
+  music.addEventListener("play", updateButton);
+  music.addEventListener("pause", updateButton);
+  music.addEventListener("ended", updateButton);
+
+  toggle.addEventListener("click", () => {
+    if (music.paused) {
+      music.play().catch(() => {
+        console.log("Music unavailable. Check assets/our-song.mp3");
+      });
+    } else {
+      music.pause();
+    }
+  });
+
+  updateButton();
+}
+
+setupMusicToggle();
+
 $("begin-button").addEventListener("click", () => {
   const button = $("begin-button");
   const dashboard = $("message-screen");
   const music = $("background-music");
+  const musicToggle = $("music-toggle");
 
   // Reveal the dashboard immediately.
   dashboard.classList.remove("hidden");
   button.disabled = true;
+  if (musicToggle) musicToggle.hidden = false;
 
   // Start music from the user's click.
   if (music) {
@@ -126,6 +232,7 @@ $("begin-button").addEventListener("click", () => {
 
   typeMessage();
   revealElements();
+  launchPetalConfetti();
   window.dispatchEvent(new Event("scroll"));
 
   setTimeout(() => {
