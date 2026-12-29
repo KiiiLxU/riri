@@ -71,25 +71,39 @@ function revealElements() {
 // Let the red flowers start blooming only when she scrolls to them.
 function watchFlowerGarden() {
   const garden = document.querySelector(".kado-flowers");
-  if (!garden) return;
+  const dashboard = $("message-screen");
+  if (!garden || !dashboard) return;
 
-  const bloom = () => garden.classList.remove("is-paused");
+  // Pause via JS (not in the HTML) so the flowers still bloom if the script
+  // fails to load or the browser serves an older cached script.
+  garden.classList.add("is-paused");
 
-  if (!("IntersectionObserver" in window)) {
-    bloom();
-    return;
+  let bloomed = false;
+
+  function bloom() {
+    if (bloomed) return;
+    bloomed = true;
+    garden.classList.remove("is-paused");
+    window.removeEventListener("scroll", checkGarden);
+    window.removeEventListener("resize", checkGarden);
   }
 
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        bloom();
-        observer.disconnect();
-      }
-    });
-  }, { threshold: 0.2 });
+  function checkGarden() {
+    // Ignore the hidden dashboard, where getBoundingClientRect() returns zeros.
+    if (dashboard.classList.contains("hidden")) return;
 
-  observer.observe(garden);
+    const rect = garden.getBoundingClientRect();
+    const viewport = window.innerHeight || document.documentElement.clientHeight;
+    if (rect.top < viewport * 0.85 && rect.bottom > 0) {
+      bloom();
+    }
+  }
+
+  // A scroll/resize check works in every browser, even inside hidden or
+  // iframe-based previews where IntersectionObserver can miss the change.
+  window.addEventListener("scroll", checkGarden, { passive: true });
+  window.addEventListener("resize", checkGarden);
+  window.requestAnimationFrame(checkGarden);
 }
 
 watchFlowerGarden();
@@ -112,6 +126,7 @@ $("begin-button").addEventListener("click", () => {
 
   typeMessage();
   revealElements();
+  window.dispatchEvent(new Event("scroll"));
 
   setTimeout(() => {
     dashboard.scrollIntoView({
